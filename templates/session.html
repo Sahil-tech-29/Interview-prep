@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interview — InterviewIQ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #1a1a26;
+    --border: rgba(255,255,255,0.08);
+    --border-hover: rgba(255,255,255,0.16);
+    --text: #f0f0f8;
+    --muted: #7a7a9a;
+    --accent: #7c6af7;
+    --accent2: #a78bfa;
+    --accent-glow: rgba(124,106,247,0.2);
+    --green: #34d399;
+    --amber: #fbbf24;
+    --red: #f87171;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Header ── */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 32px;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    background: rgba(10,10,15,0.92);
+    backdrop-filter: blur(16px);
+    z-index: 100;
+  }
+
+  .header-brand {
+    font-family: 'Sora', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    background: linear-gradient(135deg, #a78bfa, #7c6af7);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-decoration: none;
+  }
+
+  .header-meta { font-size: 13px; color: var(--muted); }
+  .header-meta strong { color: var(--text); }
+
+  /* ── Progress bar ── */
+  .progress-bar {
+    height: 3px;
+    background: var(--surface2);
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transition: width 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+    width: 0%;
+  }
+
+  /* ── Main ── */
+  main {
+    flex: 1;
+    max-width: 720px;
+    margin: 0 auto;
+    width: 100%;
+    padding: 44px 24px 80px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  /* ── Dots ── */
+  .q-counter { display: flex; align-items: center; gap: 10px; }
+  .q-dots { display: flex; gap: 8px; }
+
+  .q-dot {
+    width: 32px; height: 6px;
+    border-radius: 3px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    transition: all 0.35s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .q-dot.done  { background: var(--accent); border-color: var(--accent); }
+  .q-dot.active { background: var(--accent2); border-color: var(--accent2); box-shadow: 0 0 10px rgba(167,139,250,0.5); }
+
+  .q-label {
+    font-size: 12px; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.07em; font-weight: 600;
+  }
+
+  /* ── Question card ── */
+  .question-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px 32px;
+    position: relative;
+    overflow: hidden;
+    min-height: 110px;
+    transition: border-color 0.3s;
+  }
+
+  .question-card.loaded { border-color: rgba(124,106,247,0.25); }
+
+  .question-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+
+  .question-card.loaded::before { opacity: 1; }
+
+  .interviewer-label {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 11px; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.08em;
+    font-weight: 600; margin-bottom: 14px;
+  }
+
+  .interviewer-avatar {
+    width: 22px; height: 22px;
+    background: var(--accent-glow);
+    border-radius: 50%;
+    border: 1px solid rgba(124,106,247,0.4);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px;
+  }
+
+  #question-text {
+    font-family: 'Sora', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 400;
+    line-height: 1.65;
+    color: var(--text);
+    min-height: 2em;
+  }
+
+  .cursor {
+    display: inline-block;
+    width: 2px; height: 1.1em;
+    background: var(--accent);
+    vertical-align: text-bottom;
+    margin-left: 2px;
+    animation: blink 0.9s step-end infinite;
+  }
+
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* ── Follow-up badge ── */
+  .followup-badge {
+    display: none; align-items: center; gap: 8px;
+    background: rgba(251,191,36,0.07);
+    border: 1px solid rgba(251,191,36,0.2);
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 12px; color: var(--amber); font-weight: 500;
+  }
+  .followup-badge.show { display: flex; }
+
+  /* ── Answer area ── */
+  .answer-section {
+    display: flex; flex-direction: column; gap: 12px;
+    opacity: 0; transform: translateY(12px);
+    transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+  }
+  .answer-section.visible { opacity: 1; transform: translateY(0); }
+
+  .answer-label {
+    font-size: 11px; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600;
+  }
+
+  #answer-box {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 15px; line-height: 1.7;
+    padding: 18px 20px;
+    resize: vertical; min-height: 130px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  #answer-box:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+  #answer-box::placeholder { color: var(--muted); }
+
+  .submit-row {
+    display: flex; align-items: center;
+    justify-content: space-between; gap: 16px;
+  }
+
+  .char-count { font-size: 12px; color: var(--muted); }
+
+  .keyboard-hint { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 5px; margin-bottom: 4px; }
+  kbd { background: var(--surface2); border: 1px solid var(--border); border-radius: 4px; padding: 2px 6px; font-size: 10px; font-family: 'Inter', sans-serif; color: var(--muted); }
+
+  .submit-btn {
+    padding: 13px 28px;
+    background: var(--accent); border: none; border-radius: 10px;
+    color: #fff; font-family: 'Sora', sans-serif;
+    font-size: 14px; font-weight: 600; cursor: pointer;
+    transition: all 0.2s; white-space: nowrap;
+  }
+  .submit-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(124,106,247,0.35); }
+  .submit-btn:active { transform: translateY(0); }
+  .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  /* ── Score reveal ── */
+  .score-reveal {
+    display: none;
+    background: var(--surface);
+    border: 1px solid rgba(124,106,247,0.2);
+    border-radius: 16px;
+    padding: 24px;
+    animation: slideUp 0.4s cubic-bezier(0.4,0,0.2,1);
+  }
+  .score-reveal.show { display: block; }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .score-grid {
+    display: grid; grid-template-columns: repeat(4,1fr);
+    gap: 10px; margin-bottom: 16px;
+  }
+
+  .score-item { text-align: center; }
+
+  .score-num {
+    font-family: 'Sora', sans-serif;
+    font-size: 1.8rem; font-weight: 700; display: block;
+  }
+
+  .score-key { font-size: 11px; color: var(--muted); margin-top: 3px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .score-10 { color: var(--green); }
+  .score-8  { color: #6ee7b7; }
+  .score-6  { color: var(--amber); }
+  .score-low-c { color: var(--red); }
+
+  .feedback-text {
+    font-size: 13px; color: var(--muted); line-height: 1.7;
+    padding-top: 14px; border-top: 1px solid var(--border);
+  }
+
+  /* ════════════════════════════════════════════
+     EVALUATING OVERLAY — full-screen beautiful
+  ════════════════════════════════════════════ */
+  .eval-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(10,10,15,0.97);
+    backdrop-filter: blur(20px);
+    z-index: 999;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .eval-overlay.show {
+    display: flex;
+    animation: fadeIn 0.3s ease;
+  }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .eval-inner {
+    text-align: center;
+    max-width: 420px;
+    padding: 0 24px;
+  }
+
+  /* Animated ring */
+  .eval-ring {
+    width: 96px; height: 96px;
+    margin: 0 auto 32px;
+    position: relative;
+  }
+
+  .eval-ring svg {
+    width: 100%; height: 100%;
+    transform: rotate(-90deg);
+  }
+
+  .eval-ring-track {
+    fill: none;
+    stroke: rgba(124,106,247,0.1);
+    stroke-width: 3;
+  }
+
+  .eval-ring-fill {
+    fill: none;
+    stroke: url(#ringGrad);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 264;
+    stroke-dashoffset: 264;
+    animation: spinRing 1.8s cubic-bezier(0.4,0,0.2,1) infinite;
+  }
+
+  @keyframes spinRing {
+    0%   { stroke-dashoffset: 264; opacity: 1; }
+    60%  { stroke-dashoffset: 0;   opacity: 1; }
+    80%  { stroke-dashoffset: 0;   opacity: 0.3; }
+    100% { stroke-dashoffset: 264; opacity: 0; }
+  }
+
+  .eval-ring-icon {
+    position: absolute;
+    inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px;
+  }
+
+  .eval-title {
+    font-family: 'Sora', sans-serif;
+    font-size: 1.4rem; font-weight: 700;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+
+  .eval-subtitle {
+    font-size: 14px; color: var(--muted);
+    line-height: 1.6; margin-bottom: 32px;
+  }
+
+  /* Steps list */
+  .eval-steps {
+    display: flex; flex-direction: column; gap: 10px;
+    text-align: left;
+  }
+
+  .eval-step {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-size: 13px; color: var(--muted);
+    transition: all 0.35s;
+  }
+
+  .eval-step.active {
+    border-color: rgba(124,106,247,0.35);
+    color: var(--text);
+    background: rgba(124,106,247,0.07);
+  }
+
+  .eval-step.done {
+    border-color: rgba(52,211,153,0.25);
+    color: var(--green);
+    background: rgba(52,211,153,0.06);
+  }
+
+  .step-icon {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    flex-shrink: 0;
+    transition: all 0.35s;
+  }
+
+  .eval-step.active .step-icon {
+    background: rgba(124,106,247,0.15);
+    border-color: rgba(124,106,247,0.4);
+    animation: pulse-icon 1.2s ease-in-out infinite;
+  }
+
+  .eval-step.done .step-icon {
+    background: rgba(52,211,153,0.12);
+    border-color: rgba(52,211,153,0.35);
+  }
+
+  @keyframes pulse-icon {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(124,106,247,0.4); }
+    50%       { box-shadow: 0 0 0 6px rgba(124,106,247,0); }
+  }
+
+  /* Finishing overlay variant */
+  .eval-overlay.finishing .eval-ring-fill {
+    animation: spinRing 1.2s cubic-bezier(0.4,0,0.2,1) infinite;
+    stroke: url(#ringGradGold);
+  }
+</style>
+</head>
+<body>
+
+<!-- ════ EVALUATING OVERLAY ════ -->
+<div class="eval-overlay" id="eval-overlay">
+  <div class="eval-inner">
+    <div class="eval-ring">
+      <svg viewBox="0 0 96 96">
+        <defs>
+          <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#7c6af7"/>
+            <stop offset="100%" stop-color="#a78bfa"/>
+          </linearGradient>
+          <linearGradient id="ringGradGold" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#fbbf24"/>
+            <stop offset="100%" stop-color="#34d399"/>
+          </linearGradient>
+        </defs>
+        <circle class="eval-ring-track" cx="48" cy="48" r="42"/>
+        <circle class="eval-ring-fill"  cx="48" cy="48" r="42"/>
+      </svg>
+      <div class="eval-ring-icon" id="eval-icon">🧠</div>
+    </div>
+
+    <div class="eval-title" id="eval-title">Evaluating your answer</div>
+    <div class="eval-subtitle" id="eval-subtitle">Our AI interviewer is reading your response and scoring it across clarity, depth, and relevance.</div>
+
+    <div class="eval-steps" id="eval-steps">
+      <div class="eval-step" id="step-read">
+        <div class="step-icon">📖</div>
+        <span>Reading your answer</span>
+      </div>
+      <div class="eval-step" id="step-followup">
+        <div class="step-icon">🔍</div>
+        <span>Checking if a follow-up is needed</span>
+      </div>
+      <div class="eval-step" id="step-score">
+        <div class="step-icon">📊</div>
+        <span>Scoring clarity, depth &amp; relevance</span>
+      </div>
+      <div class="eval-step" id="step-feedback">
+        <div class="step-icon">✍️</div>
+        <span>Writing personalised feedback</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ HEADER ════ -->
+<header>
+  <a href="/" class="header-brand">InterviewIQ</a>
+  <div class="header-meta">
+    <strong>{{ session.role }}</strong> — {{ session.level }}
+  </div>
+</header>
+
+<div class="progress-bar">
+  <div class="progress-fill" id="progress-fill"></div>
+</div>
+
+<main>
+  <div class="q-counter">
+    <div class="q-dots" id="q-dots">
+      <div class="q-dot active" id="dot-1"></div>
+      <div class="q-dot" id="dot-2"></div>
+      <div class="q-dot" id="dot-3"></div>
+      <div class="q-dot" id="dot-4"></div>
+      <div class="q-dot" id="dot-5"></div>
+    </div>
+    <span class="q-label" id="q-label">Question 1 of 5</span>
+  </div>
+
+  <div class="question-card" id="question-card">
+    <div class="interviewer-label">
+      <div class="interviewer-avatar">AI</div>
+      Interviewer
+    </div>
+    <div id="question-text"><span class="cursor"></span></div>
+  </div>
+
+  <div class="followup-badge" id="followup-badge">
+    ↩ Follow-up — your previous answer needed more depth
+  </div>
+
+  <div class="answer-section" id="answer-section">
+    <div class="answer-label">Your answer</div>
+    <textarea id="answer-box" placeholder="Type your answer here… Be specific, use examples where relevant." oninput="updateCharCount()"></textarea>
+    <div class="submit-row">
+      <div>
+        <div class="keyboard-hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> to submit</div>
+        <div class="char-count" id="char-count">0 characters</div>
+      </div>
+      <button class="submit-btn" id="submit-btn" onclick="submitAnswer()">Submit Answer →</button>
+    </div>
+  </div>
+
+  <div class="score-reveal" id="score-reveal">
+    <div class="score-grid" id="score-grid"></div>
+    <div class="feedback-text" id="feedback-text"></div>
+  </div>
+</main>
+
+<script>
+const SESSION_ID = {{ session.id }};
+const ROLE = {{ session.role | tojson }};
+const LEVEL = {{ session.level | tojson }};
+const MAX_Q = 5;
+
+let qNumber = 1;
+let currentQuestion = '';
+let previousQuestions = [];
+let scores = [];
+let isFollowUp = false;
+let followUpQuestion = '';
+let pendingQ = '';
+let pendingA = '';
+
+// ── Overlay helpers ────────────────────────────────────────────────────────
+const STEPS = ['step-read', 'step-followup', 'step-score', 'step-feedback'];
+
+function showEval(mode = 'normal') {
+  const overlay = document.getElementById('eval-overlay');
+  overlay.classList.remove('finishing');
+  if (mode === 'finishing') {
+    overlay.classList.add('finishing');
+    document.getElementById('eval-icon').textContent = '📋';
+    document.getElementById('eval-title').textContent = 'Generating your report';
+    document.getElementById('eval-subtitle').textContent = 'Compiling all your answers, scores and feedback into your personalised report.';
+    document.getElementById('eval-steps').style.display = 'none';
+  } else {
+    document.getElementById('eval-icon').textContent = '🧠';
+    document.getElementById('eval-title').textContent = 'Evaluating your answer';
+    document.getElementById('eval-subtitle').textContent = 'Our AI interviewer is reading your response and scoring it across clarity, depth, and relevance.';
+    document.getElementById('eval-steps').style.display = 'flex';
+    STEPS.forEach(id => {
+      const el = document.getElementById(id);
+      el.classList.remove('active', 'done');
+    });
+  }
+  overlay.classList.add('show');
+}
+
+function hideEval() {
+  document.getElementById('eval-overlay').classList.remove('show');
+}
+
+let stepTimer = null;
+function animateSteps(callback) {
+  let i = 0;
+  clearInterval(stepTimer);
+
+  function advance() {
+    if (i > 0) {
+      document.getElementById(STEPS[i-1]).classList.remove('active');
+      document.getElementById(STEPS[i-1]).classList.add('done');
+    }
+    if (i < STEPS.length) {
+      document.getElementById(STEPS[i]).classList.add('active');
+      i++;
+    } else {
+      clearInterval(stepTimer);
+      if (callback) callback();
+    }
+  }
+
+  advance();
+  stepTimer = setInterval(advance, 600);
+}
+
+// ── Init ───────────────────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => loadNextQuestion());
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') submitAnswer();
+});
+
+// ── Load next question ─────────────────────────────────────────────────────
+async function loadNextQuestion() {
+  updateProgress();
+  document.getElementById('question-card').classList.remove('loaded');
+  document.getElementById('answer-section').classList.remove('visible');
+  document.getElementById('score-reveal').classList.remove('show');
+  document.getElementById('answer-box').value = '';
+  document.getElementById('char-count').textContent = '0 characters';
+  document.getElementById('submit-btn').disabled = false;
+  document.getElementById('followup-badge').classList.remove('show');
+  isFollowUp = false;
+
+  const avgSoFar = scores.length
+    ? parseFloat((scores.reduce((a,b) => a+b, 0) / scores.length).toFixed(1))
+    : null;
+
+  const el = document.getElementById('question-text');
+  el.innerHTML = '<span class="cursor"></span>';
+
+  const res = await fetch('/api/question/next', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      session_id: SESSION_ID, role: ROLE, level: LEVEL,
+      q_number: qNumber, previous_questions: previousQuestions,
+      avg_score_so_far: avgSoFar
+    })
+  });
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  currentQuestion = '';
+  el.textContent = '';
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    currentQuestion += decoder.decode(value);
+    el.textContent = currentQuestion;
+  }
+
+  previousQuestions.push(currentQuestion);
+  document.getElementById('question-card').classList.add('loaded');
+  setTimeout(() => {
+    document.getElementById('answer-section').classList.add('visible');
+    document.getElementById('answer-box').focus();
+  }, 200);
+}
+
+// ── Submit ─────────────────────────────────────────────────────────────────
+async function submitAnswer() {
+  const answer = document.getElementById('answer-box').value.trim();
+  if (answer.length < 10) {
+    document.getElementById('answer-box').style.borderColor = 'var(--red)';
+    setTimeout(() => document.getElementById('answer-box').style.borderColor = '', 1200);
+    return;
+  }
+
+  document.getElementById('submit-btn').disabled = true;
+  document.getElementById('answer-section').classList.remove('visible');
+
+  showEval('normal');
+  animateSteps();
+
+  if (isFollowUp) {
+    await scoreAnswer(pendingQ, pendingA, followUpQuestion, answer);
+  } else {
+    const res = await fetch('/api/answer/evaluate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        session_id: SESSION_ID, q_number: qNumber,
+        question: currentQuestion, answer, role: ROLE, level: LEVEL
+      })
+    });
+    const data = await res.json();
+    clearInterval(stepTimer);
+
+    if (data.needs_follow_up) {
+      // Mark all steps done quickly
+      STEPS.forEach(id => {
+        document.getElementById(id).classList.remove('active');
+        document.getElementById(id).classList.add('done');
+      });
+      setTimeout(() => {
+        hideEval();
+        pendingQ = currentQuestion;
+        pendingA = answer;
+        followUpQuestion = data.follow_up;
+        isFollowUp = true;
+        showFollowUp(data.follow_up);
+      }, 500);
+    } else {
+      // Complete all steps then show score
+      STEPS.forEach(id => {
+        document.getElementById(id).classList.remove('active');
+        document.getElementById(id).classList.add('done');
+      });
+      setTimeout(() => {
+        hideEval();
+        showScore(data.scores);
+      }, 500);
+    }
+  }
+}
+
+async function scoreAnswer(question, answer, followUp, fuAnswer) {
+  const res = await fetch('/api/answer/followup', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      session_id: SESSION_ID, q_number: qNumber,
+      question, answer, follow_up: followUp, fu_answer: fuAnswer,
+      role: ROLE, level: LEVEL
+    })
+  });
+  const data = await res.json();
+  clearInterval(stepTimer);
+  STEPS.forEach(id => {
+    document.getElementById(id).classList.remove('active');
+    document.getElementById(id).classList.add('done');
+  });
+  setTimeout(() => {
+    hideEval();
+    showScore(data.scores);
+  }, 500);
+}
+
+// ── Follow-up ──────────────────────────────────────────────────────────────
+function showFollowUp(fuQ) {
+  document.getElementById('followup-badge').classList.add('show');
+  const el = document.getElementById('question-text');
+  el.textContent = '';
+  let i = 0;
+  const iv = setInterval(() => {
+    if (i < fuQ.length) { el.textContent += fuQ[i++]; }
+    else {
+      clearInterval(iv);
+      setTimeout(() => {
+        document.getElementById('answer-section').classList.add('visible');
+        document.getElementById('answer-box').value = '';
+        document.getElementById('answer-box').focus();
+        document.getElementById('submit-btn').disabled = false;
+      }, 150);
+    }
+  }, 16);
+}
+
+// ── Score reveal ───────────────────────────────────────────────────────────
+function showScore(s) {
+  scores.push(s.overall);
+
+  const colorClass = s.overall >= 8 ? 'score-10'
+    : s.overall >= 6 ? 'score-8'
+    : s.overall >= 4 ? 'score-6' : 'score-low-c';
+
+  document.getElementById('score-grid').innerHTML = `
+    <div class="score-item">
+      <span class="score-num ${colorClass}">${s.clarity}</span>
+      <div class="score-key">Clarity</div>
+    </div>
+    <div class="score-item">
+      <span class="score-num ${colorClass}">${s.depth}</span>
+      <div class="score-key">Depth</div>
+    </div>
+    <div class="score-item">
+      <span class="score-num ${colorClass}">${s.relevance}</span>
+      <div class="score-key">Relevance</div>
+    </div>
+    <div class="score-item">
+      <span class="score-num ${colorClass}">${s.overall}</span>
+      <div class="score-key">Overall</div>
+    </div>
+  `;
+  document.getElementById('feedback-text').textContent = s.feedback;
+  document.getElementById('score-reveal').classList.add('show');
+
+  document.getElementById(`dot-${qNumber}`).classList.remove('active');
+  document.getElementById(`dot-${qNumber}`).classList.add('done');
+  qNumber++;
+
+  if (qNumber <= MAX_Q) {
+    document.getElementById(`dot-${qNumber}`).classList.add('active');
+    document.getElementById('q-label').textContent = `Question ${qNumber} of ${MAX_Q}`;
+    setTimeout(loadNextQuestion, 3000);
+  } else {
+    // Immediately show finishing overlay — don't wait
+    setTimeout(finishSession, 1800);
+  }
+}
+
+// ── Finish ─────────────────────────────────────────────────────────────────
+async function finishSession() {
+  showEval('finishing');
+  const res = await fetch('/api/session/finish', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ session_id: SESSION_ID })
+  });
+  const data = await res.json();
+  window.location.href = data.redirect;
+}
+
+// ── Helpers ────────────────────────────────────────────────────────────────
+function updateProgress() {
+  document.getElementById('progress-fill').style.width = `${((qNumber-1)/MAX_Q)*100}%`;
+}
+
+function updateCharCount() {
+  const len = document.getElementById('answer-box').value.length;
+  document.getElementById('char-count').textContent = `${len} character${len !== 1 ? 's' : ''}`;
+}
+</script>
+</body>
+</html>

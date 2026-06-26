@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Report — InterviewIQ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #1a1a26;
+    --border: rgba(255,255,255,0.08);
+    --text: #f0f0f8;
+    --muted: #7a7a9a;
+    --accent: #7c6af7;
+    --accent2: #a78bfa;
+    --accent-glow: rgba(124,106,247,0.18);
+    --green: #34d399;
+    --amber: #fbbf24;
+    --red: #f87171;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 32px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(10,10,15,0.9);
+    backdrop-filter: blur(12px);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .header-brand {
+    font-family: 'Sora', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    background: linear-gradient(135deg, #a78bfa, #7c6af7);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-decoration: none;
+  }
+
+  .new-session-btn {
+    padding: 9px 20px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .new-session-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-glow);
+  }
+
+  /* ── Hero score ── */
+  .score-hero {
+    text-align: center;
+    padding: 64px 24px 48px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .score-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(124,106,247,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .score-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+
+  .big-score {
+    font-family: 'Sora', sans-serif;
+    font-size: clamp(4rem, 12vw, 7rem);
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .big-score.great  { background: linear-gradient(135deg, #34d399, #10b981); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .big-score.good   { background: linear-gradient(135deg, #fbbf24, #f59e0b); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .big-score.needs  { background: linear-gradient(135deg, #f87171, #ef4444); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+
+  .score-max { font-size: 1.2rem; color: var(--muted); }
+
+  .verdict {
+    font-family: 'Sora', sans-serif;
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-top: 12px;
+    margin-bottom: 6px;
+  }
+
+  .verdict-sub { font-size: 14px; color: var(--muted); }
+
+  /* ── Radar / stat summary ── */
+  .summary-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    max-width: 600px;
+    margin: 36px auto 0;
+    padding: 0 24px;
+  }
+
+  .summary-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    text-align: center;
+  }
+
+  .summary-num {
+    font-family: 'Sora', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    display: block;
+  }
+
+  .summary-num.c-green { color: var(--green); }
+  .summary-num.c-amber { color: var(--amber); }
+  .summary-num.c-red   { color: var(--red); }
+
+  .summary-key {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin-top: 5px;
+  }
+
+  /* ── Answers ── */
+  .answers-section {
+    max-width: 720px;
+    margin: 56px auto 0;
+    padding: 0 24px 80px;
+  }
+
+  .section-head {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    font-weight: 600;
+    margin-bottom: 20px;
+  }
+
+  .answer-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    margin-bottom: 16px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .answer-card:hover { border-color: rgba(255,255,255,0.14); }
+
+  .answer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 24px;
+    cursor: pointer;
+    gap: 16px;
+  }
+
+  .q-num-badge {
+    width: 28px; height: 28px;
+    background: var(--accent-glow);
+    border: 1px solid rgba(124,106,247,0.3);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent2);
+    flex-shrink: 0;
+  }
+
+  .q-text {
+    flex: 1;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.5;
+  }
+
+  .mini-scores {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .mini-score {
+    font-family: 'Sora', sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    padding: 4px 10px;
+    border-radius: 7px;
+  }
+
+  .mini-score.hi { background: rgba(52,211,153,0.1); color: var(--green); }
+  .mini-score.md { background: rgba(251,191,36,0.1); color: var(--amber); }
+  .mini-score.lo { background: rgba(248,113,113,0.1); color: var(--red); }
+
+  .chevron {
+    color: var(--muted);
+    font-size: 12px;
+    transition: transform 0.25s;
+    flex-shrink: 0;
+  }
+
+  .answer-card.open .chevron { transform: rotate(180deg); }
+
+  .answer-body {
+    display: none;
+    padding: 0 24px 24px;
+    border-top: 1px solid var(--border);
+  }
+
+  .answer-card.open .answer-body { display: block; }
+
+  .answer-body-inner { padding-top: 20px; }
+
+  .answer-content-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .answer-text {
+    font-size: 13px;
+    line-height: 1.7;
+    color: rgba(240,240,248,0.8);
+    margin-bottom: 18px;
+    padding: 14px 16px;
+    background: var(--surface2);
+    border-radius: 10px;
+  }
+
+  .followup-section {
+    margin-bottom: 18px;
+    padding: 14px 16px;
+    background: rgba(251,191,36,0.06);
+    border: 1px solid rgba(251,191,36,0.15);
+    border-radius: 10px;
+  }
+
+  .followup-q { font-size: 12px; color: var(--amber); margin-bottom: 6px; font-style: italic; }
+  .followup-a { font-size: 13px; color: rgba(240,240,248,0.8); line-height: 1.6; }
+
+  .score-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .score-cell {
+    text-align: center;
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 12px 8px;
+  }
+
+  .score-cell-num {
+    font-family: 'Sora', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    display: block;
+  }
+
+  .score-cell-key { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 3px; }
+
+  .feedback-block {
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--muted);
+    padding: 14px 16px;
+    border-left: 2px solid var(--accent);
+    background: var(--accent-glow);
+    border-radius: 0 10px 10px 0;
+  }
+
+  /* ── CTA ── */
+  .cta-row {
+    text-align: center;
+    padding: 40px 24px;
+    border-top: 1px solid var(--border);
+    margin-top: 40px;
+  }
+
+  .cta-again {
+    display: inline-block;
+    padding: 15px 36px;
+    background: var(--accent);
+    border: none;
+    border-radius: 12px;
+    color: #fff;
+    font-family: 'Sora', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+
+  .cta-again:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(124,106,247,0.4); }
+
+  @media (max-width: 600px) {
+    .summary-cards { grid-template-columns: 1fr; }
+    .score-row { grid-template-columns: repeat(2, 1fr); }
+    .mini-scores { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="/" class="header-brand">InterviewIQ</a>
+  <a href="/" class="new-session-btn">New interview</a>
+</header>
+
+{% set avg = session.avg_score or 0 %}
+{% set verdict_class = 'great' if avg >= 8 else 'good' if avg >= 6 else 'needs' %}
+{% set verdict_text = 'Excellent performance' if avg >= 8 else 'Solid effort' if avg >= 6 else 'Room to improve' %}
+{% set verdict_sub = 'You nailed this. Strong answers with real depth.' if avg >= 8 else 'Good answers overall, with some areas to strengthen.' if avg >= 6 else 'Keep practising — review the feedback below carefully.' %}
+
+<div class="score-hero">
+  <div class="score-label">Interview complete — {{ session.role }} · {{ session.level }}</div>
+  <div class="big-score {{ verdict_class }}">{{ avg }}</div>
+  <div class="score-max">/ 10</div>
+  <div class="verdict">{{ verdict_text }}</div>
+  <div class="verdict-sub">{{ verdict_sub }}</div>
+</div>
+
+{% if answers %}
+{% set avg_clarity   = (answers | sum(attribute='clarity')   / answers|length) | round(1) %}
+{% set avg_depth     = (answers | sum(attribute='depth')     / answers|length) | round(1) %}
+{% set avg_relevance = (answers | sum(attribute='relevance') / answers|length) | round(1) %}
+
+<div class="summary-cards">
+  <div class="summary-card">
+    <span class="summary-num {% if avg_clarity >= 7 %}c-green{% elif avg_clarity >= 5 %}c-amber{% else %}c-red{% endif %}">{{ avg_clarity }}</span>
+    <div class="summary-key">Avg clarity</div>
+  </div>
+  <div class="summary-card">
+    <span class="summary-num {% if avg_depth >= 7 %}c-green{% elif avg_depth >= 5 %}c-amber{% else %}c-red{% endif %}">{{ avg_depth }}</span>
+    <div class="summary-key">Avg depth</div>
+  </div>
+  <div class="summary-card">
+    <span class="summary-num {% if avg_relevance >= 7 %}c-green{% elif avg_relevance >= 5 %}c-amber{% else %}c-red{% endif %}">{{ avg_relevance }}</span>
+    <div class="summary-key">Avg relevance</div>
+  </div>
+</div>
+{% endif %}
+
+<div class="answers-section">
+  <div class="section-head">Question-by-question breakdown</div>
+
+  {% for a in answers %}
+  {% set sc = a.overall %}
+  {% set sc_class = 'hi' if sc >= 8 else 'md' if sc >= 6 else 'lo' %}
+  {% set cell_color = 'var(--green)' if sc >= 8 else 'var(--amber)' if sc >= 6 else 'var(--red)' %}
+
+  <div class="answer-card" id="card-{{ loop.index }}" onclick="toggleCard({{ loop.index }})">
+    <div class="answer-header">
+      <div class="q-num-badge">{{ loop.index }}</div>
+      <div class="q-text">{{ a.question }}</div>
+      <div class="mini-scores">
+        <div class="mini-score {{ sc_class }}">{{ sc }}/10</div>
+      </div>
+      <div class="chevron">▼</div>
+    </div>
+    <div class="answer-body">
+      <div class="answer-body-inner">
+        <div class="answer-content-label">Your answer</div>
+        <div class="answer-text">{{ a.answer }}</div>
+
+        {% if a.follow_up %}
+        <div class="followup-section">
+          <div class="followup-q">↩ Follow-up: {{ a.follow_up }}</div>
+          <div class="followup-a">{{ a.fu_answer or '—' }}</div>
+        </div>
+        {% endif %}
+
+        <div class="answer-content-label">Scores</div>
+        <div class="score-row">
+          <div class="score-cell">
+            <span class="score-cell-num" style="color: {% if a.clarity >= 8 %}var(--green){% elif a.clarity >= 6 %}var(--amber){% else %}var(--red){% endif %}">{{ a.clarity }}</span>
+            <div class="score-cell-key">Clarity</div>
+          </div>
+          <div class="score-cell">
+            <span class="score-cell-num" style="color: {% if a.depth >= 8 %}var(--green){% elif a.depth >= 6 %}var(--amber){% else %}var(--red){% endif %}">{{ a.depth }}</span>
+            <div class="score-cell-key">Depth</div>
+          </div>
+          <div class="score-cell">
+            <span class="score-cell-num" style="color: {% if a.relevance >= 8 %}var(--green){% elif a.relevance >= 6 %}var(--amber){% else %}var(--red){% endif %}">{{ a.relevance }}</span>
+            <div class="score-cell-key">Relevance</div>
+          </div>
+          <div class="score-cell">
+            <span class="score-cell-num" style="color: {{ cell_color }}">{{ a.overall }}</span>
+            <div class="score-cell-key">Overall</div>
+          </div>
+        </div>
+
+        <div class="answer-content-label">Feedback</div>
+        <div class="feedback-block">{{ a.feedback }}</div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+
+  <div class="cta-row">
+    <a href="/" class="cta-again">Practice again →</a>
+  </div>
+</div>
+
+<script>
+function toggleCard(n) {
+  const card = document.getElementById(`card-${n}`);
+  card.classList.toggle('open');
+}
+
+// Auto-open first card
+window.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('card-1')?.classList.add('open');
+});
+</script>
+</body>
+</html>

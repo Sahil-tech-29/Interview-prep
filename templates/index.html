@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InterviewIQ — AI Interview Simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #1a1a26;
+    --border: rgba(255,255,255,0.08);
+    --border-hover: rgba(255,255,255,0.18);
+    --text: #f0f0f8;
+    --muted: #7a7a9a;
+    --accent: #7c6af7;
+    --accent2: #a78bfa;
+    --accent-glow: rgba(124,106,247,0.25);
+    --green: #34d399;
+    --amber: #fbbf24;
+    --red: #f87171;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── Hero ── */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding: 80px 24px 72px;
+    text-align: center;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(124,106,247,0.18) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 30% at 80% 60%, rgba(167,139,250,0.07) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .logo-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(124,106,247,0.12);
+    border: 1px solid rgba(124,106,247,0.3);
+    border-radius: 999px;
+    padding: 6px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent2);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 32px;
+  }
+
+  .logo-pill .dot {
+    width: 6px; height: 6px;
+    background: var(--green);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  h1 {
+    font-family: 'Sora', sans-serif;
+    font-size: clamp(2.4rem, 6vw, 4rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin-bottom: 20px;
+  }
+
+  h1 .gradient {
+    background: linear-gradient(135deg, #a78bfa 0%, #7c6af7 40%, #60a5fa 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    font-size: 1.1rem;
+    color: var(--muted);
+    max-width: 480px;
+    margin: 0 auto 48px;
+    font-weight: 300;
+    line-height: 1.7;
+  }
+
+  /* ── Setup card ── */
+  .setup-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 40px;
+    max-width: 560px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  .setup-card::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, rgba(124,106,247,0.3), transparent 60%);
+    z-index: -1;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .setup-card:hover::before { opacity: 1; }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .field select, .field input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    padding: 12px 16px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    appearance: none;
+    cursor: pointer;
+  }
+
+  .field select:focus, .field input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-glow);
+  }
+
+  .select-wrap {
+    position: relative;
+  }
+
+  .select-wrap::after {
+    content: '▾';
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+    font-size: 12px;
+  }
+
+  .field-full { margin-bottom: 24px; }
+
+  .start-btn {
+    width: 100%;
+    padding: 16px;
+    background: var(--accent);
+    border: none;
+    border-radius: 12px;
+    color: #fff;
+    font-family: 'Sora', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .start-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .start-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(124,106,247,0.4); }
+  .start-btn:hover::after { opacity: 1; }
+  .start-btn:active { transform: translateY(0); }
+  .start-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  /* ── Stats row ── */
+  .stats {
+    display: flex;
+    justify-content: center;
+    gap: 48px;
+    padding: 48px 24px;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    margin: 64px 0 0;
+  }
+
+  .stat-item { text-align: center; }
+
+  .stat-num {
+    font-family: 'Sora', sans-serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--accent2);
+    display: block;
+  }
+
+  .stat-label {
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin-top: 4px;
+  }
+
+  /* ── Recent sessions ── */
+  .recent-section {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 56px 24px 80px;
+  }
+
+  .section-title {
+    font-family: 'Sora', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 20px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    font-size: 11px;
+  }
+
+  .session-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .session-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    text-decoration: none;
+    color: var(--text);
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .session-item:hover {
+    border-color: var(--border-hover);
+    background: var(--surface2);
+  }
+
+  .session-meta { font-size: 13px; color: var(--muted); margin-top: 3px; }
+  .session-role { font-weight: 500; font-size: 14px; }
+
+  .score-badge {
+    font-family: 'Sora', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 8px;
+    min-width: 52px;
+    text-align: center;
+  }
+
+  .score-high { background: rgba(52,211,153,0.12); color: var(--green); }
+  .score-mid  { background: rgba(251,191,36,0.12);  color: var(--amber); }
+  .score-low  { background: rgba(248,113,113,0.12); color: var(--red); }
+  .score-none { background: var(--surface2); color: var(--muted); font-size: 12px; }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px;
+    color: var(--muted);
+    font-size: 13px;
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+  }
+
+  /* ── Features ── */
+  .features {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 0 24px 64px;
+  }
+
+  .feature-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+  }
+
+  .feature-icon {
+    width: 40px; height: 40px;
+    background: var(--accent-glow);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    margin-bottom: 14px;
+  }
+
+  .feature-title { font-weight: 600; font-size: 13px; margin-bottom: 6px; }
+  .feature-desc { font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+  @media (max-width: 600px) {
+    .form-row { grid-template-columns: 1fr; }
+    .features { grid-template-columns: 1fr; }
+    .stats { gap: 24px; }
+    .setup-card { padding: 28px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <div class="logo-pill">
+    <span class="dot"></span>
+    Powered by Groq + LLaMA 3
+  </div>
+
+  <h1>Ace your next<br><span class="gradient">interview</span></h1>
+  <p class="hero-sub">
+    Practice with an AI interviewer that asks real questions, probes your answers, and scores you honestly.
+  </p>
+
+  <div class="setup-card">
+    <div class="form-row">
+      <div class="field">
+        <label>Role</label>
+        <div class="select-wrap">
+          <select id="role-select">
+            {% for r in roles %}
+            <option value="{{ r }}">{{ r }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Level</label>
+        <div class="select-wrap">
+          <select id="level-select">
+            {% for l in levels %}
+            <option value="{{ l }}" {% if l == 'Mid-level' %}selected{% endif %}>{{ l }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="field field-full">
+      <label>Custom role (optional)</label>
+      <input type="text" id="custom-role" placeholder="e.g. Prompt Engineer, Growth Hacker…">
+    </div>
+
+    <button class="start-btn" id="start-btn" onclick="startInterview()">
+      Start Interview &rarr;
+    </button>
+  </div>
+</section>
+
+<div class="stats">
+  <div class="stat-item">
+    <span class="stat-num">5</span>
+    <div class="stat-label">Questions per session</div>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num">&lt;1s</span>
+    <div class="stat-label">Groq response time</div>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num">15+</span>
+    <div class="stat-label">Supported roles</div>
+  </div>
+</div>
+
+<div class="features">
+  <div class="feature-card">
+    <div class="feature-icon">⚡</div>
+    <div class="feature-title">Instant questions</div>
+    <div class="feature-desc">Questions stream in real-time via Groq's blazing inference — no loading spinners.</div>
+  </div>
+  <div class="feature-card">
+    <div class="feature-icon">🎯</div>
+    <div class="feature-title">Smart follow-ups</div>
+    <div class="feature-desc">Vague answers get challenged. The AI probes until it's satisfied with your response.</div>
+  </div>
+  <div class="feature-card">
+    <div class="feature-icon">📊</div>
+    <div class="feature-title">Scored report</div>
+    <div class="feature-desc">Clarity, depth, and relevance scores with specific, actionable feedback per answer.</div>
+  </div>
+</div>
+
+{% if recent %}
+<div class="recent-section">
+  <div class="section-title">Recent sessions</div>
+  <div class="session-list">
+    {% for s in recent %}
+    <a class="session-item" href="/{% if s.completed %}report{% else %}session{% endif %}/{{ s.id }}">
+      <div>
+        <div class="session-role">{{ s.role }} — {{ s.level }}</div>
+        <div class="session-meta">{{ s.created_at[:16].replace('T',' ') }}</div>
+      </div>
+      {% if s.avg_score %}
+        <div class="score-badge {% if s.avg_score >= 8 %}score-high{% elif s.avg_score >= 6 %}score-mid{% else %}score-low{% endif %}">
+          {{ s.avg_score }}/10
+        </div>
+      {% else %}
+        <div class="score-badge score-none">In progress</div>
+      {% endif %}
+    </a>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<script>
+async function startInterview() {
+  const btn = document.getElementById('start-btn');
+  btn.disabled = true;
+  btn.textContent = 'Starting…';
+
+  const customRole = document.getElementById('custom-role').value.trim();
+  const role = customRole || document.getElementById('role-select').value;
+  const level = document.getElementById('level-select').value;
+
+  try {
+    const res = await fetch('/api/session/start', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ role, level })
+    });
+    const data = await res.json();
+    if (data.session_id) {
+      window.location.href = `/session/${data.session_id}`;
+    }
+  } catch (e) {
+    btn.disabled = false;
+    btn.textContent = 'Start Interview →';
+    alert('Something went wrong. Check your GROQ_API_KEY.');
+  }
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter') startInterview();
+});
+</script>
+</body>
+</html>
